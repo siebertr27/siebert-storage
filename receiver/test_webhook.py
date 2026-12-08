@@ -28,6 +28,7 @@ except ImportError:
 ENV_PATH = "/opt/siebert-storage/.env"
 # Test through the public chain, not localhost, so the tunnel is in the test too.
 URL = "https://webhook.siebertrservices.com/stripe/webhook"
+LOCAL = "http://127.0.0.1:8080/stripe/webhook"
 
 
 def load_env(path=ENV_PATH):
@@ -93,6 +94,13 @@ def main():
         sys.exit("run with the receiver venv: ./venv/bin/python test_webhook.py")
 
     args = sys.argv[1:]
+    global URL
+    if "--local" in args:
+        # Some containers cannot resolve/reach their own public hostname from
+        # inside (DNS hairpin). --local hits the receiver directly instead;
+        # the public chain is verified separately from outside.
+        args.remove("--local")
+        URL = LOCAL
     if args and args[0] == "--delete":
         if len(args) < 2:
             sys.exit("usage: test_webhook.py --delete <username>")
