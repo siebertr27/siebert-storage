@@ -306,6 +306,11 @@ def healthz():
     return jsonify(ok=True)
 
 
+HANDLED = ("checkout.session.completed",
+           "customer.subscription.deleted",
+           "invoice.payment_failed")
+
+
 @app.post("/stripe/webhook")
 def webhook():
     try:
@@ -317,34 +322,49 @@ def webhook():
     except Exception:
         abort(400)
 
+    # stripe-python v17+ returns typed objects whose items have no .get();
+    # convert to plain dicts so the branches below read like a normal event.
+    event = event.to_dict() if hasattr(event, "to_dict") else event
+
     kind = event["type"]
-    meta = event["data"]["object"].get("metadata") or {}
 
-    if kind == "checkout.session.completed":
-        email = (event["data"]["object"].get("customer_details") or {}).get("email") \
-            or event["data"]["object"].get("customer_email")
-        if email and meta.get("plan") in PLANS:
-            try:
-                provision(email, meta["plan"])
-            except Overcommit:
-                # Already alerted. Answer 200 so Stripe does not retry-storm;
-                # provisioning happens manually once space exists.
-                pass
+    # Everything we do not act on (account.updated and the rest of Stripe's
+    # catalog) gets an immediate 200 so Stripe never retries it.
+    if kind not in HANDLED:
+        return jsonify(ok=True)
 
-    elif kind == "customer.subscription.deleted":
-        # Only a true cancellation locks the customer out.
-        if meta.get("username"):
-            disable(meta["username"])
-            if (meta.get("plan") or "").endswith(BACKUP_SUFFIX):
-                disable_backup(meta["username"])
+    try:
+        meta = event["data"]["object"].get("metadata") or {}
+        if kind == "checkout.session.completed":
+            email = (event["data"]["object"].get("customer_details") or {}).get("email") \
+                or event["data"]["object"].get("customer_email")
+            if email and meta.get("plan") in PLANS:
+                try:
+                    provision(email, meta["plan"])
+                except Overcommit:
+                    # Already alerted. Answer 200 so Stripe does not
+                    # retry-storm; provisioning happens manually once space
+                    # exists.
+                    pass
 
-    elif kind == "invoice.payment_failed":
-        # Stripe retries on its own schedule. Nothing is locked here; a failed
-        # payment only gets logged so you can keep an eye on it.
-        with open("/opt/payment-failures.log", "a") as f:
-            f.write(json.dumps({"at": event["created"],
-                                "customer": event["data"]["object"].get("customer_email")
-                                or event["data"]["object"].get("customer")}) + "\n")
+        elif kind == "customer.subscription.deleted":
+            # Only a true cancellation locks the customer out.
+            if meta.get("username"):
+                disable(meta["username"])
+                if (meta.get("plan") or "").endswith(BACKUP_SUFFIX):
+                    disable_backup(meta["username"])
+
+        elif kind == "invoice.payment_failed":
+            # Stripe retries on its own schedule. Nothing is locked here; a
+            # failed payment only gets logged so you can keep an eye on it.
+            with open("/opt/payment-failures.log", "a") as f:
+                f.write(json.dumps({"at": event["created"],
+                                    "customer": event["data"]["object"].get("customer_email")
+                                    or event["data"]["object"].get("customer")}) + "\n")
+    except Exception:
+        # An unexpected error must never answer 500: Stripe would retry it
+        # forever. Log the full traceback for a manual rerun instead.
+        app.logger.exception("webhook handler error for %s %s", kind, event.get("id"))
 
     return jsonify(ok=True)
 
