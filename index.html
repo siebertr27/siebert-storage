@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siebert Storage: private cloud storage, sold by the gig</title>
+<style>
+  :root{
+    --paper:#f8f4ec; --ink:#2b2724; --muted:#6f675e; --rule:#d8cfbf;
+    --red:#b3261e; --card:#fffdf8;
+  }
+  *{box-sizing:border-box; margin:0}
+  body{background:var(--paper); color:var(--ink);
+    font:17px/1.6 Georgia, "Times New Roman", serif;
+    padding:0 1.25rem 4rem}
+  header{max-width:820px; margin:0 auto; padding:2.5rem 0 1rem;
+    border-bottom:3px double var(--ink)}
+  .kicker{font:small-caps 700 .85rem/1 Georgia, serif; letter-spacing:.18em;
+    color:var(--muted); margin-bottom:.5rem}
+  h1{font-size:2.6rem; font-weight:700; letter-spacing:-.01em}
+  .dek{color:var(--muted); margin-top:.5rem; max-width:34em}
+  nav{max-width:820px; margin:0 auto; padding:.6rem 0;
+    border-bottom:1px solid var(--rule); display:flex; gap:1.5rem}
+  nav a{color:var(--ink); text-decoration:none; font-size:.95rem}
+  nav a:hover{text-decoration:underline}
+  main{max-width:820px; margin:0 auto}
+  section{padding:2.5rem 0; border-bottom:1px solid var(--rule)}
+  h2{font-size:1.4rem; margin-bottom:1rem}
+  .plans{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem}
+  .plan{background:var(--card); border:1px solid var(--rule); padding:1.25rem}
+  .plan h3{font-size:1.1rem}
+  .price{color:var(--red); font-size:2rem; font-weight:700; margin:.35rem 0}
+  .price small{font-size:.85rem; color:var(--muted); font-weight:400}
+  .plan ul{list-style:none; padding:0; margin:.75rem 0 1rem; color:var(--muted); font-size:.92rem}
+  .plan li{padding:.15rem 0}
+  .buy{display:block; text-align:center; text-decoration:none;
+    border:1.5px solid var(--ink); padding:.55rem 0; color:var(--ink); font-size:.95rem}
+  .buy:hover{background:var(--ink); color:var(--paper)}
+  ol{margin:0 0 0 1.2rem; display:grid; gap:.75rem}
+  footer{max-width:820px; margin:0 auto; padding-top:2rem; color:var(--muted); font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Siebert Services presents</div>
+  <h1>Siebert Storage</h1>
+  <p class="dek">Private cloud storage on hardware you can knock on. Your files sit on a server in New York, not in somebody's ad-supported data center.</p>
+</header>
+<nav>
+  <a href="#plans">Plans</a>
+  <a href="#how">How it works</a>
+  <a href="#faq">Questions</a>
+</nav>
+<main>
+<section id="plans">
+  <h2>Plans</h2>
+  <div class="plans">
+    <div class="plan">
+      <h3>Starter</h3><div class="price">$5<small>/month</small></div>
+      <ul><li>100 GB</li><li>Web &amp; app access</li><li>Cancel anytime</li></ul>
+      <a class="buy" href="#" data-plan="100gb">Get started</a>
+    </div>
+    <div class="plan">
+      <h3>Household</h3><div class="price">$15<small>/month</small></div>
+      <ul><li>500 GB</li><li>Web &amp; app access</li><li>Cancel anytime</li></ul>
+      <a class="buy" href="#" data-plan="500gb">Get started</a>
+    </div>
+    <div class="plan">
+      <h3>Small business</h3><div class="price">$25<small>/month</small></div>
+      <ul><li>1 TB</li><li>Web &amp; app access</li><li>Cancel anytime</li></ul>
+      <a class="buy" href="#" data-plan="1tb">Get started</a>
+    </div>
+  </div>
+</section>
+<section id="how">
+  <h2>How it works</h2>
+  <ol>
+    <li>Pick a plan and pay by card. Your space is opened on our storage server the moment payment clears, usually within a minute.</li>
+    <li>We email your username and password. Connect from Windows, macOS or any phone: it shows up like a regular folder.</li>
+    <li>If you cancel, your space is closed at the end of the billing period. Download your files first; we are not in the hostage business.</li>
+  </ol>
+</section>
+<section id="faq">
+  <h2>Questions</h2>
+  <ol>
+    <li>Where do my files physically live? On a server at our location in Washingtonville, NY. Not on Amazon, not on Google.</li>
+    <li>Can you see my files? No. Traffic is encrypted and folder access is yours alone.</li>
+    <li>What if I run out of space? Upgrade to the next plan and the quota moves with you.</li>
+  </ol>
+</section>
+</main>
+<footer>Siebert Storage, a service of Siebert Repair Services LLC. Questions: richard.siebert@siebertrservices.com</footer>
+</body>
+</html>
